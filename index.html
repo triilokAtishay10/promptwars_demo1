@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChefMind - Personal AI Meal Planner</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar / Inputs Panel -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-icon">
+          <i data-lucide="utensils-crossedd"></i>
+        </div>
+        <div class="brand-text">
+          <h1>ChefMind</h1>
+          <span>AI Meal Planner</span>
+        </div>
+      </div>
+
+      <form id="planner-form" class="planner-form">
+        <div class="form-group">
+          <label for="day-description">
+            <i data-lucide="calendar"></i> My Day
+          </label>
+          <textarea id="day-description" placeholder="E.g., Busy workday, gym in the evening, light walk after dinner..." required>Busy workday with a morning gym session and tight schedules.</textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="servings">
+              <i data-lucide="users"></i> Servings
+            </label>
+            <input type="number" id="servings" min="1" max="10" value="2" required>
+          </div>
+
+          <div class="form-group">
+            <label for="diet-type">
+              <i data-lucide="leaf"></i> Diet Type
+            </label>
+            <select id="diet-type">
+              <option value="vegetarian" selected>Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="non-vegetarian">Non-Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cooking-time">
+              <i data-lucide="clock"></i> Cooking Time
+            </label>
+            <select id="cooking-time">
+              <option value="30">Quick (Under 30m)</option>
+              <option value="60" selected>Moderate (Under 60m)</option>
+              <option value="90">Leisurely (Under 90m)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cuisine">
+              <i data-lucide="compass"></i> Cuisine
+            </label>
+            <select id="cuisine">
+              <option value="North Indian" selected>North Indian</option>
+              <option value="South Indian">South Indian</option>
+              <option value="Continental">Continental</option>
+              <option value="Indo-Chinese">Indo-Chinese</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="budget">
+            <i data-lucide="indian-rupee"></i> Daily Grocery Budget
+          </label>
+          <div class="input-with-symbol">
+            <span class="symbol">₹</span>
+            <input type="number" id="budget" min="50" max="2000" value="350" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pantry-items">
+            <i data-lucide="database"></i> Pantry Staples I Have
+          </label>
+          <textarea id="pantry-items" placeholder="E.g., rice, wheat flour (atta), salt, cooking oil, turmeric powder, mustard seeds..." rows="2">rice, wheat flour, oil, salt, turmeric powder, chili powder, cumin seeds</textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span>Generate Plan</span>
+          <i data-lucide="sparkles"></i>
+        </button>
+      </form>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Empty Hero State -->
+      <section id="hero-state" class="hero-state">
+        <div class="hero-graphic">
+          <div class="pulse-ring"></div>
+          <div class="pot-container">
+            <i data-lucide="chef-hat" class="floating-icon"></i>
+          </div>
+        </div>
+        <h2>Let's plan your day's meals!</h2>
+        <p>Tell ChefMind about your day, dietary preferences, and budget. We'll generate a personalized, balanced meal plan with active grocery lists and substitutions.</p>
+        <button id="hero-generate-btn" class="btn-secondary">Get Started</button>
+      </section>
+
+      <!-- Loading State -->
+      <section id="loading-state" class="loading-state hidden">
+        <div class="loader-animation">
+          <div class="pot">
+            <div class="lid"></div>
+            <div class="steam">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="pot-body"></div>
+          </div>
+          <div class="bubble"></div>
+        </div>
+        <h3>Simulating recipe database...</h3>
+        <p id="loading-message">Analyzing pantry items to optimize grocery shopping list...</p>
+      </section>
+
+      <!-- Plan Results State -->
+      <section id="results-state" class="results-state hidden">
+        <header class="results-header">
+          <div>
+            <h2>Your Custom Meal Plan</h2>
+            <p id="plan-meta-summary">Vegetarian • North Indian • 2 Persons</p>
+          </div>
+          <button id="btn-export-json" class="btn-outline">
+            <i data-lucide="download"></i>
+            <span>Export JSON</span>
+          </button>
+        </header>
+
+        <!-- Meals Cards Grid -->
+        <div class="meals-grid">
+          <!-- Breakfast Card -->
+          <div class="meal-card" id="card-breakfast">
+            <div class="meal-badge">Breakfast</div>
+            <div class="meal-card-image">
+              <i data-lucide="coffee"></i>
+            </div>
+            <div class="meal-card-content">
+              <h3 class="meal-name">---</h3>
+              <p class="meal-desc">---</p>
+              <div class="meal-meta">
+                <span class="meta-item"><i data-lucide="clock"></i> <span class="meal-time">--</span> mins</span>
+                <span class="meta-item"><i data-lucide="indian-rupee"></i> <span class="meal-cost">--</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lunch Card -->
+          <div class="meal-card" id="card-lunch">
+            <div class="meal-badge">Lunch</div>
+            <div class="meal-card-image">
+              <i data-lucide="soup"></i>
+            </div>
+            <div class="meal-card-content">
+              <h3 class="meal-name">---</h3>
+              <p class="meal-desc">---</p>
+              <div class="meal-meta">
+                <span class="meta-item"><i data-lucide="clock"></i> <span class="meal-time">--</span> mins</span>
+                <span class="meta-item"><i data-lucide="indian-rupee"></i> <span class="meal-cost">--</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dinner Card -->
+          <div class="meal-card" id="card-dinner">
+            <div class="meal-badge">Dinner</div>
+            <div class="meal-card-image">
+              <i data-lucide="sandwich"></i>
+            </div>
+            <div class="meal-card-content">
+              <h3 class="meal-name">---</h3>
+              <p class="meal-desc">---</p>
+              <div class="meal-meta">
+                <span class="meta-item"><i data-lucide="clock"></i> <span class="meal-time">--</span> mins</span>
+                <span class="meta-item"><i data-lucide="indian-rupee"></i> <span class="meal-cost">--</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Grid: Grocery, Substitutions, Budget -->
+        <div class="detail-grid">
+          <!-- Left Column: Grocery & Subs -->
+          <div class="detail-col-left">
+            <!-- Grocery List -->
+            <div class="section-card grocery-section">
+              <div class="section-card-header">
+                <h3><i data-lucide="shopping-cart"></i> Grocery List</h3>
+                <span class="checklist-count" id="grocery-count">0/0 checked</span>
+              </div>
+              <p class="section-subtitle">Pantry staples already at home are excluded.</p>
+              <ul class="checklist" id="grocery-checklist">
+                <!-- Checklist items injected dynamically -->
+              </ul>
+            </div>
+
+            <!-- Smart Substitutions -->
+            <div class="section-card subs-section">
+              <div class="section-card-header">
+                <h3><i data-lucide="shuffle"></i> Smart Substitutions</h3>
+              </div>
+              <p class="section-subtitle">Use these to save money or prep time.</p>
+              <div class="subs-container" id="subs-list">
+                <!-- Substitutions list injected dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Budget Dashboard -->
+          <div class="detail-col-right">
+            <div class="section-card budget-section">
+              <div class="section-card-header">
+                <h3><i data-lucide="piggy-bank"></i> Budget Analysis</h3>
+                <span class="feasibility-badge" id="feasibility-badge">OK</span>
+              </div>
+              
+              <div class="budget-chart-container">
+                <div class="circular-progress">
+                  <svg class="progress-ring" width="160" height="160">
+                    <circle class="progress-ring__background" stroke="#2a2e35" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                    <circle class="progress-ring__circle" stroke="var(--color-primary)" stroke-width="12" fill="transparent" r="70" cx="80" cy="80"/>
+                  </svg>
+                  <div class="progress-value">
+                    <span class="percent" id="budget-percent">0%</span>
+                    <span class="label">of budget</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="budget-summary-stats">
+                <div class="stat-box">
+                  <span class="stat-label">Estimated Cost</span>
+                  <span class="stat-val" id="stat-est-cost">₹0</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">Stated Budget</span>
+                  <span class="stat-val" id="stat-stated-budget">₹0</span>
+                </div>
+              </div>
+
+              <div class="feasibility-alert">
+                <p id="feasibility-note">Loading feasibility notes...</p>
+              </div>
+
+              <div class="budget-tips-container">
+                <h4><i data-lucide="lightbulb"></i> Actionable Budget Tips</h4>
+                <ul class="tips-list" id="budget-tips-list">
+                  <!-- Tips injected dynamically -->
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
